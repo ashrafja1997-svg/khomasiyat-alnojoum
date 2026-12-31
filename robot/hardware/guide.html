@@ -32,24 +32,36 @@ textarea{width:100%;height:160px;margin-top:10px;direction:ltr;font:13px monospa
 </section>
 <section class="blue"><div class="in"><h2>جرّبه في المحاكي</h2>
 <ol>
-<li><h3>تأكد أن الموقع يقبل كودك</h3><p>في موقعك، اختر اللوحة وافتح <bdi>Code</bdi>، وبدّل الموجود بهذا الكود ثم <bdi>Run</bdi>. المطلوب: ضوء يومض، وجملة «نجم صحى!» في <bdi>Serial</bdi>.</p><button data-f="hello.txt">نسخ كود التجربة</button></li>
-<li><h3>لو نجح: ركّب نجم فيه</h3><p>أضف الشاشة والسيرفو والجرس، ووصّلها مثل الرسم. ثم الصق كود نجم وشغّل.</p><button data-f="najm.txt">نسخ كود نجم</button></li>
-<li><h3>لو ما قبلش الكود: استعمل Wokwi</h3><p>افتح <a href="https://wokwi.com/projects/new/esp32">wokwi.com</a>، مجاني. الصق كود نجم في <bdi>sketch.ino</bdi>، والتوصيل في <bdi>diagram.json</bdi>، فتظهر القطع وأسلاكها جاهزة. اضغط زر التشغيل.</p><button data-f="diagram.json">نسخ التوصيل</button></li>
-<li><h3>كلّمه</h3><p>اضغط الزر الأصفر، أو اكتب في <bdi>Serial</bdi> رقمًا من 1 إلى 9 أو جملة بالعربي. الرقم 3 نكتة، و7 يزعّله. النقط تحت وجهه هي خلاياه الثمانية.</p></li>
+<li><h3>افتح Wokwi</h3><p>من <a href="https://wokwi.com/projects/new/esp32">wokwi.com</a>، مجاني وبدون حساب للتجربة. نجم مجرَّب فيه ويشتغل.</p></li>
+<li><h3>الصق الكود</h3><p>في تبويب <bdi>sketch.ino</bdi>، امسح الموجود والصق كود نجم.</p><button data-f="najm.txt">نسخ كود نجم</button></li>
+<li><h3>الصق التوصيل</h3><p>في تبويب <bdi>diagram.json</bdi>، امسح الموجود والصق هذا. تظهر القطع وأسلاكها جاهزة.</p><button data-f="diagram.json">نسخ التوصيل</button></li>
+<li><h3>شغّله وكلّمه</h3><p>اضغط زر التشغيل الأخضر. بعدها اضغط الزر الأصفر، أو اكتب تحت رقمًا من 1 إلى 9 أو جملة بالعربي. الرقم 3 نكتة، و7 يزعّله. النقط تحت وجهه هي خلاياه الثمانية.</p></li>
+<li><h3>تبي موقعك ثلاثي الأبعاد؟</h3><p>جرّب فيه هذا الكود الصغير أولًا من <bdi>Code</bdi>. لو ومض الضوء وظهرت «نجم صحى!» في <bdi>Serial</bdi>، فهو يقبل كودك، وركّب نجم فيه حسب الرسم.</p><button data-f="hello.txt">نسخ كود التجربة</button></li>
 </ol></div></section>
 <section class="in two">
-<div><h2>القطع الحقيقية</h2><ul>
+<div><h2>اشترِ هذه للجسم</h2><ul>
 <li>لوحة <bdi>ESP32 DevKit V1</bdi> وسلك USB ينقل البيانات</li>
 <li>شاشة <bdi>OLED 0.96" SSD1306 I2C</bdi></li>
 <li>محركان سيرفو <bdi>SG90</bdi></li>
 <li>جرس <bdi>Passive buzzer</bdi></li>
-<li>زر، ولوح تجارب، وأسلاك</li>
-<li>مصدر <bdi>5V</bdi> بقوة <bdi>2A</bdi> للمحركات</li></ul></div>
-<div><h2>لما توصلك القطع</h2>
-<p>غذّي المحركات من المصدر الخارجي، مش من <bdi>VIN</bdi>: سحبها قد يعيد تشغيل اللوحة. ووصّل <bdi>GND</bdi> المصدر مع <bdi>GND</bdi> اللوحة.</p>
-<p>لا توصل <bdi>5V</bdi> بأي طرف إشارة في <bdi>ESP32</bdi>؛ أطرافه تتحمل <bdi>3.3V</bdi> فقط. وافصل الكهرباء قبل تغيير أي سلك.</p>
-<p>للرفع: برنامج <bdi>Arduino IDE</bdi>، ثبّت لوحات <bdi>esp32</bdi>، اختر <bdi>DOIT ESP32 DEVKIT V1</bdi>، الصق الكود وارفع. سرعة <bdi>Serial Monitor</bdi> هي <bdi>115200</bdi>.</p></div>
+<li>زر ضغط، ولوح تجارب، وأسلاك توصيل</li>
+<li>مصدر <bdi>5V</bdi> بقوة <bdi>2A</bdi> للمحركات</li>
+<li>علبة كرتون أو بلاستيك للجسم</li></ul></div>
+<div><h2>زيد هذه للكلام</h2><ul>
+<li>ميكروفون <bdi>INMP441</bdi></li>
+<li>مضخم صوت <bdi>MAX98357A</bdi></li>
+<li>سماعة <bdi>4Ω 3W</bdi></li>
+<li>شبكة <bdi>Wi-Fi 2.4GHz</bdi></li>
+<li>خادم صغير على الإنترنت، ومفتاح <bdi>API</bdi> مدفوع حسب الاستعمال</li></ul>
+<p style="margin-top:12px">الشريحة أصغر من أن تشغّل ذكاءً كبيرًا داخلها. ترسل صوتك للخادم، ويرجع لها الرد صوتًا. اشترِ هذه بعد ما يشتغل الجسم؛ كودها ما زال ما انكتبش.</p></div>
 </section>
+<section class="blue"><div class="in"><h2>ركّبه بالترتيب</h2><ol>
+<li><h3>1. اللوحة وحدها</h3><p>ثبّت <bdi>Arduino IDE</bdi> ولوحات <bdi>esp32</bdi>، واختر <bdi>DOIT ESP32 DEVKIT V1</bdi>. ارفع كود التجربة، وتأكد أن الضوء يومض.</p></li>
+<li><h3>2. الوجه</h3><p>افصل USB، ووصّل الشاشة حسب الرسم، ثم ارفع كود نجم. لازم يظهر وجهه.</p></li>
+<li><h3>3. الصوت والزر</h3><p>وصّل الجرس والزر. اضغط الزر فيرد عليك. الكلام المكتوب يظهر في <bdi>Serial Monitor</bdi> بسرعة <bdi>115200</bdi>.</p></li>
+<li><h3>4. الذراعان</h3><p>غذّي المحركات من المصدر الخارجي، مش من <bdi>VIN</bdi> مثل المحاكي: سحبها قد يعيد تشغيل اللوحة. ووصّل <bdi>GND</bdi> المصدر مع <bdi>GND</bdi> اللوحة.</p></li>
+<li><h3>5. الجسم</h3><p>افتح في العلبة مكانًا للشاشة وللذراعين، وثبّت القطع بعد ما يشتغل كل شيء.</p></li>
+</ol><p style="margin-top:22px"><b>انتبه:</b> لا توصل <bdi>5V</bdi> بأي طرف إشارة في <bdi>ESP32</bdi>؛ أطرافه تتحمل <bdi>3.3V</bdi> فقط. وافصل الكهرباء قبل تغيير أي سلك.</p></div></section>
 <script>
 {
 const R = '#ec3f2b', K = 'var(--ink)', G = '#e0a800', B = '#4f7bff', N = '#2fa36b', P = '#a45bd6';

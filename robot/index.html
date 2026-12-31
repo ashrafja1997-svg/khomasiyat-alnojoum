@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>نجم الروبوت الصغير</title>
-<meta name="claude:search" content="روبوت دردشة عربي صغير (chatbot) عقله شبكة عصبية مكتوبة من الصفر وتتدرب داخل المتصفح. تكتب له فيرد، وترى خلاياه وتخميناته مع كل رسالة، وتعلمه ردودًا جديدة. يعرف قوانين كرة الخماسي والحساب والنكت. خلفية صفراء وروبوت أزرق.">
+<meta name="claude:search" content="روبوت دردشة (chatbot) يتكلم العربية والإنجليزية والإسبانية عن طريق Claude، بالكتابة أو الصوت، ومعه عقل صغير من شبكة عصبية مكتوبة من الصفر تتدرب داخل المتصفح. ترى خلاياه وتخميناته مع كل رسالة، وتعلمه ردودًا جديدة. يعرف قوانين كرة الخماسي والحساب والنكت. خلفية صفراء وروبوت أزرق.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600&display=swap">
 <style>
@@ -30,9 +30,10 @@ main{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px}
 button{font:600 16px "Readex Pro",Tahoma,sans-serif;min-height:44px;padding:6px 18px;border:0;border-radius:14px;background:var(--blue);color:#fff;cursor:pointer}
 button:disabled{opacity:.6}
-.chips button{flex:none;font-size:14px;font-weight:400;background:var(--soft);color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}.opts button,.chips button{flex:none;font-size:14px;font-weight:400;background:var(--soft);color:var(--ink)}
 input{font:16px "Readex Pro",Tahoma,sans-serif;width:100%;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opts [aria-pressed=true]{background:var(--lit);color:#141a45}[hidden]{display:none!important}
 #say{display:flex;gap:8px}#say button{flex:none}
 .teach{background:var(--blue);color:#fff}
 .teach .in{display:grid;gap:18px;padding-block:36px}
@@ -67,9 +68,10 @@ input{font:16px "Readex Pro",Tahoma,sans-serif;width:100%;min-height:44px;paddin
 <div id="bars" aria-label="أقوى تخمينات الروبوت لآخر رسالة"></div>
 </section>
 <section class="chat" aria-label="المحادثة">
+<div class="opts"><button id="ai" type="button" aria-pressed="false" hidden>محادثة ذكية</button><button id="voice" type="button" aria-pressed="false" hidden>صوت نجم</button></div>
 <div id="log" role="log" tabindex="0" aria-label="الرسائل"></div>
 <div class="chips" id="chips"></div>
-<form id="say"><input id="msg" autocomplete="off" maxlength="300" aria-label="رسالتك" placeholder="اكتب لنجم…"><button>إرسال</button></form>
+<form id="say"><input id="msg" autocomplete="off" maxlength="300" aria-label="رسالتك" placeholder="اكتب لنجم…"><button id="mic" type="button" hidden>تكلّم</button><button id="send">إرسال</button></form>
 </section>
 </main>
 <section class="teach"><div class="in">
@@ -78,11 +80,14 @@ input{font:16px "Readex Pro",Tahoma,sans-serif;width:100%;min-height:44px;paddin
 <label for="a">نرد عليك<input id="a" required maxlength="300" autocomplete="off" placeholder="اكتب الرد"></label><button id="go">درّبه</button></form>
 <ul id="list"></ul>
 </div></section>
-<script src="brain.js"></script><script src="data.js"></script><script src="robot.js"></script>
+<script src="brain.js"></script><script src="data.js"></script><script src="robot.js"></script><script src="talk.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'najm-lessons';
-const CHIPS = ['كم لاعب في الخماسي؟', 'اعطيني خطة', 'احكيلي نكتة', '٧ × ٨', 'كيف تفكر؟', 'كم الساعة؟'];
+const CHIPS = ['كم لاعب في الخماسي؟', 'اعطيني خطة', 'احكيلي نكتة', 'Tell me about yourself', '¿Qué sabes hacer?', '٧ × ٨', 'كيف تفكر؟'];
+let sample = null, tts = null, dictation = null, busy = false, listening = false;
+const prefs = { ai: true, voice: false };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem('najm-prefs')) || {}); } catch {}
 let brain = null, run = 0, lessons = [], log = [], ready = Promise.resolve();
 try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) lessons = v.filter(l => l && typeof l.say === 'string' && typeof l.reply === 'string'); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(lessons)); return true; } catch { return false; } };
@@ -107,6 +112,7 @@ function draw(m) {
   const p = document.createElement('p'); p.textContent = m.text; p.dir = 'auto';
   if (m.me) p.className = 'me';
   $('log').append(p); $('log').scrollTop = $('log').scrollHeight;
+  return p;
 }
 const add = (text, me) => { const m = { text, me: !!me }; log.push(m); draw(m); snap(); };
 
@@ -129,19 +135,88 @@ function train() {
     })();
   });
 }
-async function send(text) {
-  text = text.trim(); if (!text) return;
-  add(text, true);
-  await ready;
+const setBusy = v => { busy = v; $('send').disabled = v; $('bot').classList.toggle('busy', v); };
+const speak = text => { if (tts && prefs.voice) tts.speak(text.slice(0, 2000)).catch(e => { if (e?.code === 'not_granted') { tts = null; $('voice').hidden = true; } }); };
+function local(text) {
   const r = answer(brain, text);
+  if (r.label === 'unknown') { $('q').value = text.slice(0, 120); snap(); }
+  return r;
+}
+function showThought(r) {
   if (r.thought) {
     showNeurons(r.thought.neurons);
     showBars(r.thought.ranked.slice(0, 3).map(x => [labelName(x.label), x.prob]));
-    $('state').textContent = r.label === 'unknown' ? 'مش متأكد، فقال إنه لا يعرف. تخميناته:' : 'فهمها على أنها:';
-  } else { showBars([]); $('state').textContent = 'عملية حسابية: حلّها بالآلة الحاسبة، مش بالشبكة.'; }
-  add(r.reply);
-  if (r.label === 'unknown') { $('q').value = text.slice(0, 120); snap(); }
+  } else showBars([]);
 }
+// يرد Claude وتظهر كلماته أولًا بأول. يرجع null لو ما قدرش
+async function smart() {
+  const bubble = draw({ text: '…' }), stop = new AbortController(), timer = setTimeout(() => stop.abort(), 60000);
+  try {
+    const { text } = await sample(buildTurns(log, lessons), { cache: false, signal: stop.signal,
+      onText: ({ text }) => { bubble.textContent = text; $('log').scrollTop = $('log').scrollHeight; } });
+    if (!text.trim()) throw { code: 'empty' };
+    return text.trim();
+  } catch (e) {
+    if (e?.code === 'not_granted') { sample = null; $('ai').hidden = true; $('state').textContent = 'المحادثة الذكية مقفولة، فرد عقله الصغير.'; }
+    else $('state').textContent = e?.code === 'rate_limited' ? 'وصلت لحد الاستعمال توا، فرد عقله الصغير. حاول بعد شوية.' : 'ما وصلش الرد الذكي، فرد عقله الصغير.';
+    return null;
+  } finally { clearTimeout(timer); bubble.remove(); }
+}
+async function send(text) {
+  text = text.trim(); if (!text || busy) return false;
+  setBusy(true); tts?.stop?.();
+  add(text, true);
+  try {
+    await ready;
+    if (sample && prefs.ai) {
+      $('state').textContent = 'يفكر…';
+      showThought({ thought: brain.think(text) });
+      const reply = await smart();
+      if (reply) { $('state').textContent = 'الرد من Claude. وهذه تخمينات عقله الصغير:'; add(reply); speak(reply); return true; }
+      const r = local(text); showThought(r); add(r.reply); speak(r.reply);
+      return true;
+    }
+    const r = local(text); showThought(r);
+    $('state').textContent = !r.thought ? 'عملية حسابية: حلّها بالآلة الحاسبة، مش بالشبكة.' : r.label === 'unknown' ? 'مش متأكد، فقال إنه لا يعرف. تخميناته:' : 'فهمها على أنها:';
+    add(r.reply); speak(r.reply);
+  } finally { setBusy(false); }
+  return true;
+}
+function drawPrefs() {
+  $('ai').setAttribute('aria-pressed', prefs.ai); $('voice').setAttribute('aria-pressed', prefs.voice);
+  try { localStorage.setItem('najm-prefs', JSON.stringify(prefs)); } catch {}
+}
+$('ai').onclick = () => { prefs.ai = !prefs.ai; drawPrefs(); };
+$('voice').onclick = () => { prefs.voice = !prefs.voice; if (!prefs.voice) tts?.stop?.(); drawPrefs(); };
+// اضغط «تكلّم»، قل كلامك، ثم اضغط «أرسل الكلام»
+let heard = '';
+$('mic').onclick = async () => {
+  if (listening) {
+    await dictation.stop().catch(() => {});
+    const t = $('msg').value; if (await send(t)) $('msg').value = '';
+    return;
+  }
+  if (busy) return;
+  heard = $('msg').value ? $('msg').value + ' ' : '';
+  const started = dictation.start();
+  tts?.stop?.();
+  if (tts && !prefs.voice) { prefs.voice = true; drawPrefs(); }
+  try { await started; } catch (e) {
+    if (e?.code === 'not_granted') $('mic').hidden = true;
+    $('state').textContent = 'الميكروفون ما اشتغلش. اكتب رسالتك.';
+  }
+};
+const use = name => (window.claude?.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null));
+drawPrefs();
+use('sample').then(x => { sample = x; $('ai').hidden = !x; });
+use('tts').then(x => { tts = x; $('voice').hidden = !x; });
+use('dictation').then(x => {
+  dictation = x; if (!x) return;
+  $('mic').hidden = false;
+  x.onPartial(({ text }) => { $('msg').value = heard + text; });
+  x.onFinal(({ text }) => { heard += text + ' '; $('msg').value = heard; });
+  x.onState(({ state }) => { listening = state === 'listening'; $('mic').textContent = listening ? 'أرسل الكلام' : 'تكلّم'; });
+});
 function drawLessons() {
   $('list').replaceChildren(...lessons.map((l, i) => {
     const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
@@ -151,7 +226,7 @@ function drawLessons() {
     li.append(s, b); return li;
   }));
 }
-$('say').onsubmit = e => { e.preventDefault(); const t = $('msg').value; $('msg').value = ''; send(t); };
+$('say').onsubmit = e => { e.preventDefault(); if (busy) return; const t = $('msg').value; $('msg').value = ''; send(t); };
 $('lesson').onsubmit = async e => {
   e.preventDefault();
   const say = $('q').value.trim(), reply = $('a').value.trim();
@@ -170,7 +245,7 @@ function snap() { hot?.snapshot?.(() => ({ log, f: ['msg', 'q', 'a'].map(i => $(
 addEventListener('input', snap);
 function start(d) {
   if (Array.isArray(d?.log) && d.log.length) { log = d.log; $('log').replaceChildren(); log.forEach(draw); }
-  else if (!log.length) add('أهلا بيك! أنا نجم. اسألني عن قوانين الخماسي، أو خطة، أو نكتة، أو عملية حسابية.');
+  else if (!log.length) add('أهلا بيك! أنا نجم. كلّمني بالعربي أو بالإنجليزي أو بالإسباني.\nHi! ¡Hola!');
   d?.f?.forEach((v, i) => { $(['msg', 'q', 'a'][i]).value = v; });
 }
 drawLessons(); train();

@@ -54,3 +54,10 @@ for (const [q, want] of [['5+3', '8'], ['كم ٧ × ٨؟', '56'], ['احسب 10 
 for (const q of ['خطة 1-2-1 يا نجم', '1-2-1', 'كم لاعب', '5', '5+', '1.2.3+4', '']) assert.equal(calculate(q), null, q);
 assert.match(calculate('4/0'), /صفر/);
 console.log('كل الاختبارات نجحت');
+{
+  const { buildTurns } = require('./talk.js');
+  const t = buildTurns([{ text: 'أهلا' }, { text: 'hi', me: true }, { text: 'hey' }, { text: 'hola', me: true }], [{ say: 'a', reply: 'b' }]);
+  assert.deepEqual(t.map(x => x.role), ['user', 'assistant', 'user']);
+  assert.ok(t[0].content.endsWith('hi') && t[0].content.includes('"reply":"b"') && t[2].content === 'hola');
+  console.log('المحادثة الذكية: ترتيب الحوار سليم');
+}
