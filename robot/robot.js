@@ -73,4 +73,4 @@ function answer(brain, text, { now = new Date(), pick = Math.random } = {}) {
   return { reply, label, thought };
 }
 
-if (typeof module !== 'undefined') module.exports = { EPOCHS, buildExamples, calculate, answer, labelName };
+if (typeof module !== 'undefined') module.exports = { EPOCHS, MIN_PROB, MIN_FAMILIAR, buildExamples, calculate, answer, labelName };

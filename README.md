@@ -12,3 +12,12 @@
 - `data.js`: المواضيع والأمثلة والردود (عدّل هنا لتوسيع معرفته)
 - `robot.js`: اختيار الرد والآلة الحاسبة
 - `test.js`: الاختبارات، `node robot/test.js`
+
+### نجم على شريحة ESP32
+
+في `robot/hardware/`: نفس العقل بـ 8 خلايا داخل الشريحة، مع وجه وذراعين وصوت.
+
+- `build.js` يدرّب العقل ويكتب `najm/najm.ino` من `template.ino`
+- `test.js` يقارن كود الشريحة بنسخة JavaScript (يحتاج g++)
+- `najm/diagram.json` توصيل محاكي Wokwi، و`hello/hello.ino` كود تجربة صغير
+- `guide.html` دليل التركيب (تُنشر معه نسخ الكود `najm.txt` و`hello.txt` و`diagram.json`)

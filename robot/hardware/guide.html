@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>اصنع نجم الحقيقي</title>
+<meta name="claude:search" content="دليل عربي لبناء روبوت نجم على لوحة ESP32 DevKit V1: مخطط توصيل ملوّن، وكود جاهز للنسخ، وخطوات التجربة في محاكي مجاني ثم على قطع حقيقية. صفحة صفراء وزرقاء فيها رسم للوحة والشاشة والذراعين.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc928,#16205a);--ink:light-dark(#141a45,#f4f3ff);--card:light-dark(#fff,#0d143f);--part:light-dark(#e9edff,#26337c);--lit:#ffd84d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lalezar,"Readex Pro",Tahoma,sans-serif;font-weight:400;line-height:1.1;margin:0 0 10px}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:30px}h3{margin:0;font-size:18px}p{margin:0 0 12px}
+.in{max-width:1080px;margin:auto;padding:32px 16px}
+.top{display:grid;gap:24px;align-items:center}
+.top svg{width:100%;max-width:520px;margin:auto;background:var(--card);border-radius:22px;display:block}
+svg text{font:600 13px "Readex Pro",Tahoma,sans-serif;fill:var(--ink)}svg .pin{fill:#fff}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:22px}
+button{font:600 16px "Readex Pro",Tahoma,sans-serif;min-height:44px;padding:6px 20px;border:0;border-radius:14px;background:var(--lit);color:#141a45;cursor:pointer}
+:focus-visible{outline:3px solid #ec3f2b;outline-offset:2px}
+.blue{background:#2447d8;color:#fff}.blue a{color:#fff}.blue p{max-width:68ch}
+textarea{width:100%;height:160px;margin-top:10px;direction:ltr;font:13px monospace;border-radius:12px;padding:10px}
+.two{display:grid;gap:28px}ul{margin:0;padding-inline-start:20px}bdi,code{direction:ltr;unicode-bidi:isolate}
+@media(min-width:680px){.top,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style></head><body>
+<section class="in top">
+<div><h1>اصنع نجم الحقيقي</h1>
+<p>وجه على شاشة، ذراعان، صوت، وعقل عصبي يشتغل داخل الشريحة نفسها بلا إنترنت.</p>
+<p>اللوحة: <b><bdi>ESP32 DevKit V1</bdi></b>. وصّل كل سلك حسب <b>الاسم</b> المكتوب على الطرف؛ ترتيب الأطراف في الرسم مبسّط.</p>
+<p>في الشاشة، انتبه لترتيب <bdi>VCC</bdi> و<bdi>GND</bdi>: يختلف من قطعة لأخرى.</p></div>
+<svg id="wires" viewBox="0 0 420 480" direction="ltr" role="img" aria-label="توصيل القطع بلوحة ESP32"></svg>
+</section>
+<section class="blue"><div class="in"><h2>جرّبه في المحاكي</h2>
+<ol>
+<li><h3>تأكد أن الموقع يقبل كودك</h3><p>في موقعك، اختر اللوحة وافتح <bdi>Code</bdi>، وبدّل الموجود بهذا الكود ثم <bdi>Run</bdi>. المطلوب: ضوء يومض، وجملة «نجم صحى!» في <bdi>Serial</bdi>.</p><button data-f="hello.txt">نسخ كود التجربة</button></li>
+<li><h3>لو نجح: ركّب نجم فيه</h3><p>أضف الشاشة والسيرفو والجرس، ووصّلها مثل الرسم. ثم الصق كود نجم وشغّل.</p><button data-f="najm.txt">نسخ كود نجم</button></li>
+<li><h3>لو ما قبلش الكود: استعمل Wokwi</h3><p>افتح <a href="https://wokwi.com/projects/new/esp32">wokwi.com</a>، مجاني. الصق كود نجم في <bdi>sketch.ino</bdi>، والتوصيل في <bdi>diagram.json</bdi>، فتظهر القطع وأسلاكها جاهزة. اضغط زر التشغيل.</p><button data-f="diagram.json">نسخ التوصيل</button></li>
+<li><h3>كلّمه</h3><p>اضغط الزر الأصفر، أو اكتب في <bdi>Serial</bdi> رقمًا من 1 إلى 9 أو جملة بالعربي. الرقم 3 نكتة، و7 يزعّله. النقط تحت وجهه هي خلاياه الثمانية.</p></li>
+</ol></div></section>
+<section class="in two">
+<div><h2>القطع الحقيقية</h2><ul>
+<li>لوحة <bdi>ESP32 DevKit V1</bdi> وسلك USB ينقل البيانات</li>
+<li>شاشة <bdi>OLED 0.96" SSD1306 I2C</bdi></li>
+<li>محركان سيرفو <bdi>SG90</bdi></li>
+<li>جرس <bdi>Passive buzzer</bdi></li>
+<li>زر، ولوح تجارب، وأسلاك</li>
+<li>مصدر <bdi>5V</bdi> بقوة <bdi>2A</bdi> للمحركات</li></ul></div>
+<div><h2>لما توصلك القطع</h2>
+<p>غذّي المحركات من المصدر الخارجي، مش من <bdi>VIN</bdi>: سحبها قد يعيد تشغيل اللوحة. ووصّل <bdi>GND</bdi> المصدر مع <bdi>GND</bdi> اللوحة.</p>
+<p>لا توصل <bdi>5V</bdi> بأي طرف إشارة في <bdi>ESP32</bdi>؛ أطرافه تتحمل <bdi>3.3V</bdi> فقط. وافصل الكهرباء قبل تغيير أي سلك.</p>
+<p>للرفع: برنامج <bdi>Arduino IDE</bdi>، ثبّت لوحات <bdi>esp32</bdi>، اختر <bdi>DOIT ESP32 DEVKIT V1</bdi>، الصق الكود وارفع. سرعة <bdi>Serial Monitor</bdi> هي <bdi>115200</bdi>.</p></div>
+</section>
+<script>
+{
+const R = '#ec3f2b', K = 'var(--ink)', G = '#e0a800', B = '#4f7bff', N = '#2fa36b', P = '#a45bd6';
+// القطعة: [الاسم، الجهة، أعلى، [[طرف القطعة، طرف اللوحة، لون السلك]]]
+const PARTS = [
+  ['الذراع اليسرى', 0, 50, [['PWM', 'D18', N], ['V+', 'VIN', R], ['GND', 'GND', K]]],
+  ['الذراع اليمنى', 0, 190, [['PWM', 'D19', N], ['V+', 'VIN', R], ['GND', 'GND', K]]],
+  ['الجرس', 0, 330, [['2 (+)', 'D25', P], ['1 (−)', 'GND', K]]],
+  ['الشاشة', 1, 50, [['VCC', '3V3', R], ['GND', 'GND', K], ['SCL', 'D22', G], ['SDA', 'D21', B]]],
+  ['الزر', 1, 330, [['1', 'D26', G], ['2', 'GND', K]]],
+];
+let s = '<rect x="150" y="24" width="120" height="432" rx="14" fill="#141a45" stroke="#6c79c4"/><rect x="178" y="36" width="64" height="38" rx="4" fill="#c8cede"/><text x="210" y="60" text-anchor="middle" style="fill:#141a45">ESP32</text>';
+for (const [name, side, y, pins] of PARTS) {
+  const h = pins.length * 30 + 34, x = side ? 320 : 8;
+  s += `<rect x="${x}" y="${y}" width="92" height="${h}" rx="12" fill="var(--part)"/><text x="${x + 46}" y="${y + 21}" text-anchor="middle">${name}</text>`;
+  pins.forEach(([a, b, c], i) => {
+    const Y = y + 46 + i * 30, px = side ? 320 : 100, bx = side ? 270 : 150;
+    s += `<path d="M${px} ${Y}H${bx}" stroke="${c}" stroke-width="5"/><circle cx="${px}" cy="${Y}" r="5" fill="${c}"/><circle cx="${bx}" cy="${Y}" r="5" fill="${c}"/>
+<text x="${side ? 332 : 88}" y="${Y + 5}" text-anchor="${side ? 'start' : 'end'}">${a}</text><text class="pin" x="${side ? 260 : 160}" y="${Y + 5}" text-anchor="${side ? 'end' : 'start'}">${b}</text>`;
+  });
+}
+s += '<rect x="320" y="222" width="92" height="56" rx="6" fill="#05081f"/><circle cx="345" cy="242" r="9" fill="#fff"/><circle cx="387" cy="242" r="9" fill="#fff"/><circle cx="348" cy="239" r="2.5" fill="#05081f"/><circle cx="390" cy="239" r="2.5" fill="#05081f"/><path d="M356 260q10 9 20 0" fill="none" stroke="#fff" stroke-width="3"/>';
+document.getElementById('wires').innerHTML = s;
+
+for (const b of document.querySelectorAll('[data-f]')) {
+  const label = b.textContent;
+  let text = null;
+  const load = () => fetch(b.dataset.f).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => (text = t));
+  load().catch(() => {});
+  b.onclick = async () => {
+    try { if (text === null) await load(); }
+    catch { b.textContent = 'ما تحمّلش الكود، حاول مرة ثانية'; return; }
+    try { await navigator.clipboard.writeText(text); b.textContent = 'تم النسخ'; setTimeout(() => (b.textContent = label), 2000); }
+    catch {
+      let t = b.nextElementSibling;
+      if (!t) { t = document.createElement('textarea'); t.readOnly = true; t.setAttribute('aria-label', 'الكود'); b.after(t); }
+      t.value = text; t.focus(); t.select(); b.textContent = 'المتصفح منع النسخ: انسخ من المربع';
+    }
+  };
+}
+}
+</script></body></html>
