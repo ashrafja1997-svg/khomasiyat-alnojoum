@@ -1,5 +1,5 @@
 'use strict';
-// يدرّب نسخة صغيرة من عقل نجم (8 خلايا) ويكتب hardware/najm/najm.ino. التشغيل: node robot/hardware/build.js
+// يدرّب نسخة صغيرة من عقل ليبيا (8 خلايا) ويكتب hardware/libya/libya.ino. التشغيل: node robot/hardware/build.js
 const fs = require('node:fs'), path = require('node:path');
 const { Brain } = require('../brain.js');
 const { INTENTS } = require('../data.js');
@@ -27,7 +27,7 @@ vocab.forEach((v, n) => {
 
 // ردود تختلف على الجهاز: لا صفحة ولا ساعة فيه
 const BOARD = {
-  who: ['أنا نجم، روبوت صغير عقلي شبكة عصبية داخل هذه الشريحة.'],
+  who: ['أنا ليبيا، روبوتة صغيرة عقلي شبكة عصبية داخل هذه الشريحة.'],
   can: ['نعرف قوانين الخماسي والخطط والتمارين، ونحكي نكت، ونحرك ذراعيّ.'],
   how_ai: ['نقسّم كلامك إلى مقاطع، تمر على 8 خلايا، ويطلع احتمال لكل موضوع. النقط تحت وجهي هي خلاياي.'],
   insult: ['معاك حق، عقلي صغير. زيدني أمثلة ونتحسن.'],
@@ -59,6 +59,6 @@ ${chunks(hashes)};
 const char W64[] =
 ${chunks(w1)};`;
 const out = fs.readFileSync(path.join(__dirname, 'template.ino'), 'utf8').replace('/*MODEL*/', () => model);
-fs.writeFileSync(path.join(__dirname, 'najm/najm.ino'), out);
-console.log(`najm.ino: ${(Buffer.byteLength(out) / 1024).toFixed(0)} KB، ${brain.size} وزن`);
+fs.writeFileSync(path.join(__dirname, 'libya/libya.ino'), out);
+console.log(`libya.ino: ${(Buffer.byteLength(out) / 1024).toFixed(0)} KB، ${brain.size} وزن`);
 module.exports = { brain };

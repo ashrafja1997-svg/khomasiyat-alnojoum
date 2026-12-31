@@ -1,4 +1,4 @@
-#include "../najm/najm.ino"
+#include "../libya/libya.ino"
 #include <iostream>
 #include <string>
 int main(int argc, char **) {

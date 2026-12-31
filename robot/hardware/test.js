@@ -5,9 +5,9 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { brain } = require('./build.js');
 const { INTENTS } = require('../data.js');
 const { answer } = require('../robot.js');
-const exe = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'najm-')), 'host');
+const exe = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'libya-')), 'host');
 execFileSync('g++', ['-std=c++17', '-Wall', '-Wextra', '-fsanitize=address,undefined', '-x', 'c++', '-I', path.join(__dirname, 'test'), path.join(__dirname, 'test/host.cpp'), '-o', exe], { stdio: 'inherit' });
-const lines = [...INTENTS.flatMap(i => i.examples), 'أهلاااا يا نجم!!', 'قداش طول الملعب؟', 'كيف نطبخ المكرونة', 'qwerty zzz', '؟؟؟', '', 'شُكْرًا', 'HELLO', 'نبي خطة باش نفوز', 'كم ٥ لاعبين', '😀 مرحبا', 'ا'.repeat(900), 'كلمة '.repeat(200)];
+const lines = [...INTENTS.flatMap(i => i.examples), 'انتي ذكية هلبا', 'من انتي', 'أهلاااا يا ليبيا!!', 'قداش طول الملعب؟', 'كيف نطبخ المكرونة', 'qwerty zzz', '؟؟؟', '', 'شُكْرًا', 'HELLO', 'نبي خطة باش نفوز', 'كم ٥ لاعبين', '😀 مرحبا', 'ا'.repeat(900), 'كلمة '.repeat(200)];
 const got = execFileSync(exe, { input: lines.join('\n') + '\n' }).toString().trim().split('\n');
 assert.equal(got.length, lines.length);
 let same = 0;

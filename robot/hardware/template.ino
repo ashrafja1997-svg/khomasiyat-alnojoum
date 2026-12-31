@@ -1,4 +1,4 @@
-// نجم على شريحة ESP32: وجه على شاشة، ذراعان، صوت، وعقل عصبي داخل الشريحة بلا إنترنت.
+// ليبيا على شريحة ESP32: وجه على شاشة، ذراعان، صوت، وعقل عصبي داخل الشريحة بلا إنترنت.
 // هذا الملف مولّد من hardware/build.js، فالتعديل الدائم يكون في template.ino و data.js
 #include <Arduino.h>
 #include <Wire.h>
@@ -154,6 +154,13 @@ void drawFace(Mood mood, bool blink, bool talk) {
     if (mood == HAPPY) disc(x, 34, 11, false);  // عيون ضاحكة
     if (mood == SAD) for (int i = -13; i <= 13; i++) for (int y = 6; y < 15 + side * i / 3; y++) dot(x + i, y, false);
   }
+  // رموش وفيونكة
+  for (int side = -1; side <= 1; side += 2) {
+    for (int n = 0; n < 2; n++) for (int i = 0; i < 5; i++) for (int k = 0; k < 2; k++)
+      dot(64 + side * (28 + (n ? 13 + i : 9 + i)) , (blink ? 21 : (n ? 15 : 11)) - i + (n ? i / 2 : 0) + k, true);
+    for (int i = 2; i < 11; i++) for (int y = -i / 2; y <= i / 2; y++) dot(64 + side * i, 6 + y, true);
+  }
+  disc(64, 6, 2, true);
   if (talk) { disc(64, 44, 6, true); disc(64, 44, 3, false); }
   else for (int i = -12; i <= 12; i++) {
     int bend = mood == PUZZLED ? (int)(2 * sinf(i * 0.6f)) : mood == SAD ? i * i / 24 : -i * i / (mood == HAPPY ? 16 : 30);
@@ -180,7 +187,7 @@ void respond(const char *text) {
   const Topic &t = topics[k];
   int options = 0;
   while (options < 3 && t.replies[options]) options++;
-  Serial.printf("\nانت: %s\nنجم: %s\n", text, t.replies[random(options)]);
+  Serial.printf("\nانت: %s\nليبيا: %s\n", text, t.replies[random(options)]);
   Serial.printf("(الموضوع: %s، الاحتمال %d%%)\n> ", t.name, (int)roundf(probs[k] * 100));
   for (int i = 0; i < 3; i++) {
     drawFace(t.mood, false, true); beep(t.mood == SAD ? 330 - i * 40 : 520 + i * 130, 70);
@@ -193,7 +200,7 @@ void respond(const char *text) {
 }
 
 // ---------- البداية والتشغيل ----------
-const char *samples[] = {"السلام عليكم", "كم لاعب في الخماسي", "احكيلي نكتة", "اعطيني خطة", "كيف تفكر", "ما هي عاصمة فرنسا", "انت غبي", "شكرا", "مع السلامة"};
+const char *samples[] = {"السلام عليكم", "كم لاعب في الخماسي", "احكيلي نكتة", "اعطيني خطة", "كيف تفكر", "ما هي عاصمة فرنسا", "انتي غبية", "شكرا", "مع السلامة"};
 const int SAMPLES = sizeof samples / sizeof *samples;
 char line[400];
 int used = 0, nextSample = 0;
@@ -208,7 +215,7 @@ void setup() {
   oledBegin();
   drawFace(HAPPY, false, false);
   arms(90, 90, 400);
-  Serial.println("\nأنا نجم! اضغط الزر، أو اكتب لي كلامًا، أو رقمًا من 1 إلى 9:");
+  Serial.println("\nأنا ليبيا! اضغط الزر، أو اكتب لي كلامًا، أو رقمًا من 1 إلى 9:");
   for (int i = 0; i < SAMPLES; i++) Serial.printf("  %d) %s\n", i + 1, samples[i]);
   Serial.print("> ");
 }

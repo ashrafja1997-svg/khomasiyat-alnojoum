@@ -4,7 +4,7 @@ void setup() {
   pinMode(2, OUTPUT);  // الضوء الأزرق على لوحة ESP32 DevKit V1
 }
 void loop() {
-  Serial.println("نجم صحى!");
+  Serial.println("ليبيا صحت!");
   digitalWrite(2, HIGH);
   delay(500);
   digitalWrite(2, LOW);
