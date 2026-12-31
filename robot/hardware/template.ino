@@ -7,8 +7,12 @@
 const int SDA_PIN = 21, SCL_PIN = 22, LEFT_ARM = 18, RIGHT_ARM = 19, BUZZER = 25, BUTTON = 26;
 const int OLED = 0x3C;
 
-enum Mood { CALM, HAPPY, SAD, PUZZLED };
-struct Topic { const char *id; const char *name; Mood mood; bool wave; const char *replies[3]; };
+// زوايا الذراعين. لو تحركت يد بالعكس بعد التركيب، بدّل رقميها هنا
+const int LEFT_UP = 30, LEFT_REST = 90, LEFT_DOWN = 140, RIGHT_UP = 150, RIGHT_REST = 90, RIGHT_DOWN = 40;
+
+enum Mood { CALM, HAPPY, SAD, PUZZLED, ANGRY, SURPRISED, LOVE, SLEEPY };
+enum Move { STAY, MOVE_RIGHT, MOVE_LEFT, MOVE_BOTH, MOVE_DOWN, MOVE_WAVE, MOVE_DANCE };
+struct Topic { const char *id; const char *name; Mood mood; Move move; const char *replies[3]; };
 
 /*MODEL*/
 
@@ -144,26 +148,41 @@ void dot(int x, int y, bool on) {
 void disc(int cx, int cy, int r, bool on) {
   for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) if (x * x + y * y <= r * r + r / 2) dot(cx + x, cy + y, on);
 }
+void bar(int x, int y, int half, float slope) {
+  for (int i = -half; i <= half; i++) for (int k = 0; k < 3; k++) dot(x + i, y + (int)roundf(i * slope) + k, true);
+}
 void drawFace(Mood mood, bool blink, bool talk) {
   memset(screen, 0, sizeof screen);
+  bool shut = blink || mood == SLEEPY;
   for (int side = -1; side <= 1; side += 2) {
     int x = 64 + side * 28, r = mood == PUZZLED && side == 1 ? 8 : 12;
-    if (blink) { for (int i = -12; i <= 12; i++) for (int k = 0; k < 3; k++) dot(x + i, 21 + k, true); continue; }
-    disc(x, 21, r, true);
-    disc(x + 3, 18, 3, false);
-    if (mood == HAPPY) disc(x, 34, 11, false);  // عيون ضاحكة
-    if (mood == SAD) for (int i = -13; i <= 13; i++) for (int y = 6; y < 15 + side * i / 3; y++) dot(x + i, y, false);
-  }
-  // رموش وفيونكة
-  for (int side = -1; side <= 1; side += 2) {
-    for (int n = 0; n < 2; n++) for (int i = 0; i < 5; i++) for (int k = 0; k < 2; k++)
-      dot(64 + side * (28 + (n ? 13 + i : 9 + i)) , (blink ? 21 : (n ? 15 : 11)) - i + (n ? i / 2 : 0) + k, true);
+    if (shut) bar(x, 21, 12, 0);
+    else if (mood == LOVE) {  // عيون قلوب
+      disc(x - 6, 17, 6, true); disc(x + 6, 17, 6, true);
+      for (int y = 0; y < 14; y++) for (int i = -12 + y; i <= 12 - y; i++) dot(x + i, 19 + y, true);
+    } else {
+      disc(x, 21, r, true);
+      if (mood == SURPRISED) { disc(x, 21, 9, false); disc(x, 21, 3, true); }
+      else disc(x + 3, 18, 3, false);
+      if (mood == HAPPY) disc(x, 34, 11, false);  // عيون ضاحكة
+      if (mood == SAD || mood == ANGRY) {
+        int tilt = mood == SAD ? side : -side;
+        for (int i = -13; i <= 13; i++) for (int y = 6; y < 15 + tilt * i / 3; y++) dot(x + i, y, false);
+      }
+      if (mood == ANGRY) bar(x, 11, 12, -side * 0.35f);
+    }
+    // رموش ونصف الفيونكة
+    if (mood != ANGRY) for (int n = 0; n < 2; n++) for (int i = 0; i < 5; i++) for (int k = 0; k < 2; k++)
+      dot(64 + side * (28 + (n ? 13 + i : 9 + i)), (shut ? 21 : (n ? 15 : 11)) - i + (n ? i / 2 : 0) + k, true);
     for (int i = 2; i < 11; i++) for (int y = -i / 2; y <= i / 2; y++) dot(64 + side * i, 6 + y, true);
   }
   disc(64, 6, 2, true);
-  if (talk) { disc(64, 44, 6, true); disc(64, 44, 3, false); }
+  if (mood == SAD) { disc(36, 39, 2, true); dot(36, 36, true); }  // دمعة
+  if (mood == SLEEPY) for (int i = 0; i < 8; i++) { dot(108 + i, 34, true); dot(115 - i, 34 + i, true); dot(108 + i, 41, true); }  // Z
+  if (talk || mood == SURPRISED) { disc(64, 44, 6, true); disc(64, 44, 3, false); }
+  else if (mood == SLEEPY) bar(64, 45, 5, 0);
   else for (int i = -12; i <= 12; i++) {
-    int bend = mood == PUZZLED ? (int)(2 * sinf(i * 0.6f)) : mood == SAD ? i * i / 24 : -i * i / (mood == HAPPY ? 16 : 30);
+    int bend = mood == PUZZLED ? (int)(2 * sinf(i * 0.6f)) : mood == SAD || mood == ANGRY ? i * i / 24 : -i * i / (mood == HAPPY || mood == LOVE ? 16 : 30);
     for (int k = 0; k < 3; k++) dot(64 + i, 45 + bend + k, true);
   }
   // صف النقط تحت: نشاط الخلايا المخفية الحقيقي
@@ -172,15 +191,31 @@ void drawFace(Mood mood, bool blink, bool talk) {
 }
 
 // ---------- الحركة والصوت ----------
+int leftNow = LEFT_REST, rightNow = RIGHT_REST;
+void pulse() {  // نبضة واحدة لكل محرك، تتكرر كل 20 ملي ثانية
+  digitalWrite(LEFT_ARM, HIGH); delayMicroseconds(1000 + leftNow * 1000 / 180); digitalWrite(LEFT_ARM, LOW);
+  digitalWrite(RIGHT_ARM, HIGH); delayMicroseconds(1000 + rightNow * 1000 / 180); digitalWrite(RIGHT_ARM, LOW);
+}
 void arms(int left, int right, int ms) {  // زوايا من 0 إلى 180
-  for (int t = 0; t < ms; t += 20) {
-    int l = 1000 + left * 1000 / 180, r = 1000 + right * 1000 / 180;
-    digitalWrite(LEFT_ARM, HIGH); delayMicroseconds(l); digitalWrite(LEFT_ARM, LOW);
-    digitalWrite(RIGHT_ARM, HIGH); delayMicroseconds(r); digitalWrite(RIGHT_ARM, LOW);
-    delay(16);
+  leftNow = left; rightNow = right;
+  for (int t = 0; t < ms; t += 20) { pulse(); delay(16); }
+}
+void perform(Move m) {
+  int left = leftNow, right = rightNow;
+  switch (m) {
+    case STAY: break;
+    case MOVE_RIGHT: arms(LEFT_REST, RIGHT_UP, 500); break;
+    case MOVE_LEFT: arms(LEFT_UP, RIGHT_REST, 500); break;
+    case MOVE_BOTH: arms(LEFT_UP, RIGHT_UP, 500); break;
+    case MOVE_DOWN: arms(LEFT_DOWN, RIGHT_DOWN, 500); break;
+    case MOVE_WAVE: for (int i = 0; i < 3; i++) { arms(left, RIGHT_UP, 260); arms(left, RIGHT_REST + (RIGHT_UP - RIGHT_REST) / 3, 260); } arms(left, right, 300); break;
+    case MOVE_DANCE: for (int i = 0; i < 4; i++) { arms(LEFT_UP, RIGHT_DOWN, 300); arms(LEFT_DOWN, RIGHT_UP, 300); } arms(LEFT_REST, RIGHT_REST, 300); break;
   }
 }
 void beep(int hz, int ms) { tone(BUZZER, hz, ms); delay(ms + 20); }
+
+Mood moodNow = CALM;
+unsigned long moodUntil = 0;
 
 void respond(const char *text) {
   int k = understand(text);
@@ -190,17 +225,15 @@ void respond(const char *text) {
   Serial.printf("\nانت: %s\nليبيا: %s\n", text, t.replies[random(options)]);
   Serial.printf("(الموضوع: %s، الاحتمال %d%%)\n> ", t.name, (int)roundf(probs[k] * 100));
   for (int i = 0; i < 3; i++) {
-    drawFace(t.mood, false, true); beep(t.mood == SAD ? 330 - i * 40 : 520 + i * 130, 70);
+    drawFace(t.mood, false, true); beep(t.mood == SAD || t.mood == SLEEPY ? 330 - i * 40 : t.mood == ANGRY ? 180 : 520 + i * 130, 70);
     drawFace(t.mood, false, false); delay(60);
   }
-  if (t.wave) for (int i = 0; i < 3; i++) { arms(90, 160, 260); arms(90, 110, 260); }
-  else if (t.mood == HAPPY) { arms(30, 150, 350); arms(90, 90, 350); }
-  else if (t.mood == PUZZLED) { arms(90, 140, 400); }
-  arms(90, 90, 300);
+  moodNow = t.mood; moodUntil = millis() + 9000;  // يبقى الشعور على وجهها 9 ثوان
+  perform(t.move);
 }
 
 // ---------- البداية والتشغيل ----------
-const char *samples[] = {"السلام عليكم", "كم لاعب في الخماسي", "احكيلي نكتة", "اعطيني خطة", "كيف تفكر", "ما هي عاصمة فرنسا", "انتي غبية", "شكرا", "مع السلامة"};
+const char *samples[] = {"السلام عليكم", "ارفعي يدك اليمنى", "احكيلي نكتة", "ارفعي يدك اليسرى", "ارقصي", "ابكي", "اغضبي", "تفاجئي", "نحبك"};
 const int SAMPLES = sizeof samples / sizeof *samples;
 char line[400];
 int used = 0, nextSample = 0;
@@ -214,7 +247,7 @@ void setup() {
   Wire.begin(SDA_PIN, SCL_PIN); Wire.setClock(400000);
   oledBegin();
   drawFace(HAPPY, false, false);
-  arms(90, 90, 400);
+  arms(LEFT_REST, RIGHT_REST, 400);
   Serial.println("\nأنا ليبيا! اضغط الزر، أو اكتب لي كلامًا، أو رقمًا من 1 إلى 9:");
   for (int i = 0; i < SAMPLES; i++) Serial.printf("  %d) %s\n", i + 1, samples[i]);
   Serial.print("> ");
@@ -241,8 +274,10 @@ void loop() {
     delay(30);
   }
   if (millis() > nextBlink) {
-    drawFace(CALM, true, false); delay(120); drawFace(CALM, false, false);
+    if (millis() > moodUntil) moodNow = CALM;
+    drawFace(moodNow, true, false); delay(120); drawFace(moodNow, false, false);
     nextBlink = millis() + 2500 + random(2500);
   }
-  delay(5);
+  pulse();  // تثبّت اليدين في مكانهما
+  delay(16);
 }

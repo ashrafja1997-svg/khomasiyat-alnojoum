@@ -55,6 +55,12 @@ function calculate(text) {
   } catch { return null; }
 }
 
+// وجهها وحركتها لهذا الموضوع؛ lessons فيها ما اختاره المستخدم لدروسه
+function gestureOf(label, lessons = []) {
+  const from = label.startsWith('lesson:') ? lessons.filter(l => l.reply === label.slice(7)).pop() : INTENTS.find(i => i.id === label);
+  return { mood: from?.mood || '', move: from?.move || '', body: !!from?.body };
+}
+
 const labelName = label => label.startsWith('lesson:') ? 'درس منك' : INTENTS.find(i => i.id === label).name;
 
 function answer(brain, text, { now = new Date(), pick = Math.random } = {}) {
@@ -73,4 +79,4 @@ function answer(brain, text, { now = new Date(), pick = Math.random } = {}) {
   return { reply, label, thought };
 }
 
-if (typeof module !== 'undefined') module.exports = { EPOCHS, MIN_PROB, MIN_FAMILIAR, buildExamples, calculate, answer, labelName };
+if (typeof module !== 'undefined') module.exports = { EPOCHS, MIN_PROB, MIN_FAMILIAR, buildExamples, calculate, answer, labelName, gestureOf };

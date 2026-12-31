@@ -5,8 +5,8 @@
   "parts": [
     { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
     { "type": "board-ssd1306", "id": "face", "top": -120, "left": 0, "attrs": { "i2cAddress": "0x3c" } },
-    { "type": "wokwi-servo", "id": "leftArm", "top": -40, "left": -260, "rotate": 180, "attrs": { "hornColor": "#ec3f2b" } },
-    { "type": "wokwi-servo", "id": "rightArm", "top": -40, "left": 200, "attrs": { "hornColor": "#ec3f2b" } },
+    { "type": "wokwi-servo", "id": "rightArm", "top": -40, "left": -260, "rotate": 180, "attrs": { "hornColor": "#ec3f2b" } },
+    { "type": "wokwi-servo", "id": "leftArm", "top": -40, "left": 200, "attrs": { "hornColor": "#ec3f2b" } },
     { "type": "wokwi-buzzer", "id": "voice", "top": 120, "left": 220, "attrs": { "volume": "0.2" } },
     { "type": "wokwi-pushbutton", "id": "talk", "top": 150, "left": -160, "attrs": { "color": "yellow", "label": "Talk" } }
   ],

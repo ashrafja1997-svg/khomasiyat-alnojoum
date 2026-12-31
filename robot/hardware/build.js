@@ -1,11 +1,11 @@
 'use strict';
-// يدرّب نسخة صغيرة من عقل ليبيا (8 خلايا) ويكتب hardware/libya/libya.ino. التشغيل: node robot/hardware/build.js
+// يدرّب نسخة صغيرة من عقل ليبيا (10 خلايا) ويكتب hardware/libya/libya.ino. التشغيل: node robot/hardware/build.js
 const fs = require('node:fs'), path = require('node:path');
 const { Brain } = require('../brain.js');
 const { INTENTS } = require('../data.js');
 const { EPOCHS, MIN_PROB, MIN_FAMILIAR, buildExamples } = require('../robot.js');
 
-const brain = new Brain(buildExamples(), { hidden: 8 });
+const brain = new Brain(buildExamples(), { hidden: 10 });
 while (brain.epoch < EPOCHS) brain.trainEpoch();
 
 const hash = feature => {
@@ -28,21 +28,19 @@ vocab.forEach((v, n) => {
 // ردود تختلف على الجهاز: لا صفحة ولا ساعة فيه
 const BOARD = {
   who: ['أنا ليبيا، روبوتة صغيرة عقلي شبكة عصبية داخل هذه الشريحة.'],
-  can: ['نعرف قوانين الخماسي والخطط والتمارين، ونحكي نكت، ونحرك ذراعيّ.'],
-  how_ai: ['نقسّم كلامك إلى مقاطع، تمر على 8 خلايا، ويطلع احتمال لكل موضوع. النقط تحت وجهي هي خلاياي.'],
+  can: ['نرفع يديّ ونرقص، ونوريك مشاعري على وجهي، ونحكي نكت.'],
+  how_ai: ['نقسّم كلامك إلى مقاطع، تمر على 10 خلايا، ويطلع احتمال لكل موضوع. النقط تحت وجهي هي خلاياي.'],
   insult: ['معاك حق، عقلي صغير. زيدني أمثلة ونتحسن.'],
   unknown: ['هذه ما نعرفهاش.', 'خارج معرفتي توا.'],
   clock: ['ما عنديش ساعة في جسمي توا.'],
   date: ['ما عنديش تقويم في جسمي توا.'],
 };
-const MOOD = { greet: 'HAPPY', fine: 'HAPPY', joke: 'HAPPY', thanks: 'HAPPY', praise: 'HAPPY', bye: 'HAPPY', insult: 'SAD', unknown: 'PUZZLED', clock: 'PUZZLED', date: 'PUZZLED' };
-const WAVE = ['greet', 'bye'];
 const q = JSON.stringify, f = x => { const s = String(+x.toPrecision(6)); return (/[.e]/.test(s) ? s : s + '.0') + 'f'; };
 const chunks = b => b.toString('base64').match(/.{1,120}/g).map(s => `  "${s}"`).join('\n');
 const topics = brain.labels.map(id => {
   const it = INTENTS.find(i => i.id === id), replies = BOARD[id] || it.replies;
   if (!replies.length || replies.length > 3) throw new Error(`${id}: من رد إلى 3 ردود`);
-  return `  {${q(id)}, ${q(it.name)}, ${MOOD[id] || 'CALM'}, ${WAVE.includes(id)}, {${replies.map(q).join(', ')}}},`;
+  return `  {${q(id)}, ${q(it.name)}, ${(it.mood || 'calm').toUpperCase()}, ${it.move ? 'MOVE_' + it.move.toUpperCase() : 'STAY'}, {${replies.map(q).join(', ')}}},`;
 });
 const model = `const int VOCAB = ${vocab.length}, HIDDEN = ${H}, TOPICS = ${K}, UNKNOWN = ${brain.labels.indexOf('unknown')};
 const float W1_SCALE = ${f(scale)}, MIN_PROB = ${f(MIN_PROB)}, MIN_FAMILIAR = ${f(MIN_FAMILIAR)};
